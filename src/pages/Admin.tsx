@@ -8,11 +8,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ExcelUploader, ParsedAluno } from "@/components/admin/ExcelUploader";
 import { Aluno, Evento, Ocorrencia, Turma, alunosMock, eventosMock, ocorrenciasMock, turmasMock } from "@/data/mock";
 
 const key = {
   authed: "adminAuthed",
+  password: "adminPassword",
   turmas: "turmas",
   alunos: "alunos",
   eventos: "eventos",
@@ -28,15 +30,15 @@ export default function Admin() {
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
 
-  // Auth bootstrap
+  // Solicitar senha sempre ao acessar Admin
   useEffect(() => {
-    setAuthed(localStorage.getItem(key.authed) === "1");
+    setAuthed(false);
   }, []);
 
   const handleLogin = () => {
-    if (password === "123456") {
+    const stored = localStorage.getItem(key.password) || "123456";
+    if (password === stored) {
       setAuthed(true);
-      localStorage.setItem(key.authed, "1");
       toast.success("Acesso liberado");
     } else {
       toast.error("Senha inválida");
@@ -107,6 +109,42 @@ function AdminDashboard() {
   const [novoAlunoNome, setNovoAlunoNome] = useState("");
   const [novoAlunoRoll, setNovoAlunoRoll] = useState("");
   const [novoAlunoTurma, setNovoAlunoTurma] = useState<string>("");
+
+  // Edição/remoção de turma e aluno
+  const [editingTurmaId, setEditingTurmaId] = useState<string | null>(null);
+  const [editingTurmaNome, setEditingTurmaNome] = useState("");
+  const salvarTurmaEditada = () => {
+    if (!editingTurmaId) return;
+    setTurmas((prev) => prev.map((t) => t.id === editingTurmaId ? { ...t, nome: editingTurmaNome.trim() || t.nome } : t));
+    setEditingTurmaId(null);
+    setEditingTurmaNome("");
+    toast.success("Turma atualizada");
+  };
+  const apagarTurma = (id: string) => {
+    setTurmas((prev) => prev.filter((t) => t.id !== id));
+    setAlunos((prev) => prev.filter((a) => a.turmaId !== id));
+    toast.success("Turma e alunos associados removidos");
+  };
+  const apagarAluno = (id: string) => {
+    setAlunos((prev) => prev.filter((a) => a.id !== id));
+    toast.success("Aluno removido");
+  };
+
+  // Senha do admin
+  const [novaSenha, setNovaSenha] = useState("");
+  const salvarNovaSenha = () => {
+    if (!novaSenha.trim()) {
+      toast.error("Informe a nova senha");
+      return;
+    }
+    localStorage.setItem(key.password, novaSenha.trim());
+    setNovaSenha("");
+    toast.success("Senha atualizada");
+  };
+  const restaurarSenhaPadrao = () => {
+    localStorage.setItem(key.password, "123456");
+    toast.success("Senha restaurada para o padrão");
+  };
 
   const addEvento = () => {
     if (!newEventDate || !newEventTitle) {
@@ -189,7 +227,7 @@ function AdminDashboard() {
       </div>
 
       <Tabs defaultValue="eventos" className="space-y-6">
-        <TabsList>
+        <TabsList className="bg-muted p-1 rounded-md">
           <TabsTrigger value="eventos">Agendamentos</TabsTrigger>
           <TabsTrigger value="upload">Upload Alunos (Excel)</TabsTrigger>
           <TabsTrigger value="cadastros">Turmas & Alunos</TabsTrigger>
@@ -280,19 +318,57 @@ function AdminDashboard() {
             <CardContent className="space-y-4">
               {alunosByTurma.map(({ turma, alunos }) => (
                 <div key={turma.id} className="rounded-md border p-3">
-                  <div className="mb-2 font-medium">{turma.nome} <span className="text-xs text-muted-foreground">({alunos.length} alunos)</span></div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="font-medium">
+                      {editingTurmaId === turma.id ? (
+                        <div className="flex gap-2">
+                          <Input
+                            value={editingTurmaNome}
+                            onChange={(e) => setEditingTurmaNome(e.target.value)}
+                            placeholder="Nome da turma"
+                          />
+                          <Button size="sm" onClick={salvarTurmaEditada}>Salvar</Button>
+                          <Button size="sm" variant="secondary" onClick={() => { setEditingTurmaId(null); setEditingTurmaNome(""); }}>Cancelar</Button>
+                        </div>
+                      ) : (
+                        <>
+                          {turma.nome} <span className="ml-2 text-xs text-muted-foreground">({alunos.length} alunos)</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      {editingTurmaId !== turma.id && (
+                        <>
+                          <Button size="sm" variant="subtle" onClick={() => { setEditingTurmaId(turma.id); setEditingTurmaNome(turma.nome); }}>Editar</Button>
+                          <Button size="sm" variant="destructive" onClick={() => apagarTurma(turma.id)}>Apagar turma</Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
                   <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-2">
                     {alunos.map((a) => (
                       <div key={a.id} className="rounded bg-secondary p-2 text-sm flex items-center justify-between">
                         <span className="truncate">{a.name}</span>
-                        <span className={a.notifications >= 3 ? "text-destructive" : "text-muted-foreground"}>
-                          {a.notifications} notif.
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className={a.notifications >= 3 ? "text-destructive" : "text-muted-foreground"}>
+                            {a.notifications} notif.
+                          </span>
+                          <Button size="sm" variant="ghost" onClick={() => apagarAluno(a.id)}>Apagar</Button>
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
               ))}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Segurança</CardTitle></CardHeader>
+            <CardContent className="grid gap-2 md:grid-cols-[1fr_auto_auto]">
+              <Input type="password" placeholder="Nova senha do admin" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} />
+              <Button onClick={salvarNovaSenha}>Salvar nova senha</Button>
+              <Button variant="outline" onClick={restaurarSenhaPadrao}>Restaurar senha padrão</Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -321,7 +397,23 @@ function AdminDashboard() {
                         <TableCell>{aluno?.name}</TableCell>
                         <TableCell>{turma?.nome}</TableCell>
                         <TableCell>{o.professor}</TableCell>
-                        <TableCell className="max-w-[360px] truncate">{o.motivo}</TableCell>
+                        <TableCell className="max-w-[560px]">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate">{o.motivo}</span>
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button size="sm" variant="subtle">Ver</Button>
+                              </DialogTrigger>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Motivo da ocorrência</DialogTitle>
+                                  <DialogDescription>Detalhes completos do motivo registrado.</DialogDescription>
+                                </DialogHeader>
+                                <div className="whitespace-pre-wrap text-sm leading-relaxed">{o.motivo}</div>
+                              </DialogContent>
+                            </Dialog>
+                          </div>
+                        </TableCell>
                       </TableRow>
                     );
                   })}
