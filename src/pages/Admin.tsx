@@ -28,9 +28,56 @@ export default function Admin() {
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
 
-  // Load from localStorage
+  // Auth bootstrap
   useEffect(() => {
     setAuthed(localStorage.getItem(key.authed) === "1");
+  }, []);
+
+  const handleLogin = () => {
+    if (password === "123456") {
+      setAuthed(true);
+      localStorage.setItem(key.authed, "1");
+      toast.success("Acesso liberado");
+    } else {
+      toast.error("Senha inválida");
+    }
+  };
+
+  return (
+    <>
+      {!authed ? (
+        <main className="container mx-auto max-w-xl py-10">
+          <Helmet>
+            <title>Admin | Teacher Sync</title>
+            <meta name="description" content="Área administrativa para cadastros, eventos e relatórios." />
+            <link rel="canonical" href={window.location.href} />
+          </Helmet>
+          <Card>
+            <CardHeader>
+              <CardTitle>Acesso da Administração</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Input type="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Button variant="hero" onClick={handleLogin}>Entrar</Button>
+              <p className="text-xs text-muted-foreground">Use a senha: 123456</p>
+            </CardContent>
+          </Card>
+        </main>
+      ) : (
+        <AdminDashboard />
+      )}
+    </>
+  );
+}
+
+function AdminDashboard() {
+  const [turmas, setTurmas] = useState<Turma[]>([]);
+  const [alunos, setAlunos] = useState<Aluno[]>([]);
+  const [eventos, setEventos] = useState<Evento[]>([]);
+  const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
+
+  // Load from localStorage
+  useEffect(() => {
     setTurmas(JSON.parse(localStorage.getItem(key.turmas) || "null") || turmasMock);
     setAlunos(JSON.parse(localStorage.getItem(key.alunos) || "null") || alunosMock);
     setEventos(JSON.parse(localStorage.getItem(key.eventos) || "null") || eventosMock);
@@ -51,46 +98,7 @@ export default function Admin() {
     localStorage.setItem(key.ocorrencias, JSON.stringify(ocorrencias));
   }, [ocorrencias]);
 
-  const eventosByDate = useMemo(() =>
-    eventos.reduce<Record<string, Evento[]>>((acc, e) => {
-      (acc[e.date] ||= []).push(e);
-      return acc;
-    }, {}), [eventos]
-  );
-
-  const handleLogin = () => {
-    if (password === "123456") {
-      setAuthed(true);
-      localStorage.setItem(key.authed, "1");
-      toast.success("Acesso liberado");
-    } else {
-      toast.error("Senha inválida");
-    }
-  };
-
-  if (!authed) {
-    return (
-      <main className="container mx-auto max-w-xl py-10">
-        <Helmet>
-          <title>Admin | Teacher Sync</title>
-          <meta name="description" content="Área administrativa para cadastros, eventos e relatórios." />
-          <link rel="canonical" href={window.location.href} />
-        </Helmet>
-        <Card>
-          <CardHeader>
-            <CardTitle>Acesso da Administração</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Input type="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <Button variant="hero" onClick={handleLogin}>Entrar</Button>
-            <p className="text-xs text-muted-foreground">Use a senha: 123456</p>
-          </CardContent>
-        </Card>
-      </main>
-    );
-  }
-
-  // Admin dashboard
+  // Admin dashboard state
   const [newEventDate, setNewEventDate] = useState<string>("");
   const [newEventTitle, setNewEventTitle] = useState("");
   const [newEventDesc, setNewEventDesc] = useState("");
@@ -117,7 +125,6 @@ export default function Admin() {
   };
 
   const onParsedExcel = (rows: ParsedAluno[]) => {
-    // Criar turmas novas a partir de CLASS
     const existingByNome = new Map(turmas.map((t) => [t.nome, t.id]));
     const newTurmasMap = new Map<string, Turma>();
     rows.forEach((r) => {
@@ -358,3 +365,4 @@ export default function Admin() {
     </main>
   );
 }
+
