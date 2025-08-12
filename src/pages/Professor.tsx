@@ -160,10 +160,10 @@ export default function Professor() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-            <Select value={filtroTurma} onValueChange={(v) => { setFiltroTurma(v); setFiltroAluno(""); }}>
+            <Select value={(filtroTurma || "all")} onValueChange={(v) => { setFiltroTurma(v === "all" ? "" : v); setFiltroAluno(""); }}>
               <SelectTrigger><SelectValue placeholder="Filtrar por turma" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas</SelectItem>
+                <SelectItem value="all">Todas</SelectItem>
                 {turmas.map((t) => <SelectItem key={t.id} value={t.id}>{t.nome}</SelectItem>)}
               </SelectContent>
             </Select>
