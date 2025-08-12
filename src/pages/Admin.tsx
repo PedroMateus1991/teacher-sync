@@ -61,7 +61,7 @@ export default function Admin() {
             <CardContent className="space-y-3">
               <Input type="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
               <Button variant="hero" onClick={handleLogin}>Entrar</Button>
-              <p className="text-xs text-muted-foreground">Use a senha: 123456</p>
+              
             </CardContent>
           </Card>
         </main>
