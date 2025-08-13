@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ExcelUploader, ParsedAluno } from "@/components/admin/ExcelUploader";
 import { Aluno, Evento, Ocorrencia, Turma, alunosMock, eventosMock, ocorrenciasMock, turmasMock } from "@/data/mock";
+import { Trash2, Download } from "lucide-react";
 
 const key = {
   authed: "adminAuthed",
@@ -127,7 +128,50 @@ function AdminDashboard() {
   };
   const apagarAluno = (id: string) => {
     setAlunos((prev) => prev.filter((a) => a.id !== id));
+    setOcorrencias((prev) => prev.filter((o) => o.alunoId !== id));
     toast.success("Aluno removido");
+  };
+
+  const apagarOcorrencia = (id: string) => {
+    setOcorrencias((prev) => prev.filter((o) => o.id !== id));
+    toast.success("Ocorrência removida");
+  };
+
+  const gerarRelatorioAluno = (alunoId: string) => {
+    const aluno = alunos.find(a => a.id === alunoId);
+    const ocorrenciasAluno = ocorrencias.filter(o => o.alunoId === alunoId);
+    const turma = turmas.find(t => t.id === aluno?.turmaId);
+    
+    if (!aluno) return;
+
+    const conteudoRelatorio = `
+RELATÓRIO DO ALUNO
+==================
+Nome: ${aluno.name}
+Matrícula: ${aluno.rollno}
+Turma: ${turma?.nome || 'N/A'}
+Total de Ocorrências: ${ocorrenciasAluno.length}
+
+HISTÓRICO DE OCORRÊNCIAS
+========================
+${ocorrenciasAluno.map(occ => `
+Data: ${new Date(occ.date).toLocaleDateString('pt-BR')}
+Professor: ${occ.professor}
+Motivo: ${occ.motivo}
+-------------------`).join('\n')}
+    `;
+
+    const blob = new Blob([conteudoRelatorio], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `relatorio_${aluno.name.replace(/\s+/g, '_')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    toast.success("Relatório gerado com sucesso!");
   };
 
   // Senha do admin
@@ -222,9 +266,6 @@ function AdminDashboard() {
         <link rel="canonical" href={window.location.href} />
       </Helmet>
 
-      <div className="relative">
-        <div className="hero-blob -top-20 -right-10" />
-      </div>
 
       <Tabs defaultValue="eventos" className="space-y-6">
         <TabsList className="bg-muted p-1 rounded-md">
@@ -379,13 +420,14 @@ function AdminDashboard() {
             <CardContent>
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Aluno</TableHead>
-                    <TableHead>Turma</TableHead>
-                    <TableHead>Professor</TableHead>
-                    <TableHead>Motivo</TableHead>
-                  </TableRow>
+                   <TableRow>
+                     <TableHead>Data</TableHead>
+                     <TableHead>Aluno</TableHead>
+                     <TableHead>Turma</TableHead>
+                     <TableHead>Professor</TableHead>
+                     <TableHead>Motivo</TableHead>
+                     <TableHead>Ações</TableHead>
+                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {ocorrencias.map((o) => {
@@ -397,23 +439,33 @@ function AdminDashboard() {
                         <TableCell>{aluno?.name}</TableCell>
                         <TableCell>{turma?.nome}</TableCell>
                         <TableCell>{o.professor}</TableCell>
-                        <TableCell className="max-w-[560px]">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate">{o.motivo}</span>
-                            <Dialog>
-                              <DialogTrigger asChild>
-                                <Button size="sm" variant="subtle">Ver</Button>
-                              </DialogTrigger>
-                              <DialogContent>
-                                <DialogHeader>
-                                  <DialogTitle>Motivo da ocorrência</DialogTitle>
-                                  <DialogDescription>Detalhes completos do motivo registrado.</DialogDescription>
-                                </DialogHeader>
-                                <div className="whitespace-pre-wrap text-sm leading-relaxed">{o.motivo}</div>
-                              </DialogContent>
-                            </Dialog>
-                          </div>
-                        </TableCell>
+                       <TableCell className="max-w-[560px]">
+                           <div className="flex items-center gap-2">
+                             <span className="truncate">{o.motivo}</span>
+                             <Dialog>
+                               <DialogTrigger asChild>
+                                 <Button size="sm" variant="subtle">Ver</Button>
+                               </DialogTrigger>
+                               <DialogContent>
+                                 <DialogHeader>
+                                   <DialogTitle>Motivo da ocorrência</DialogTitle>
+                                   <DialogDescription>Detalhes completos do motivo registrado.</DialogDescription>
+                                 </DialogHeader>
+                                 <div className="whitespace-pre-wrap text-sm leading-relaxed">{o.motivo}</div>
+                               </DialogContent>
+                             </Dialog>
+                           </div>
+                         </TableCell>
+                         <TableCell>
+                           <Button 
+                             size="sm" 
+                             variant="ghost" 
+                             onClick={() => apagarOcorrencia(o.id)}
+                             className="text-destructive hover:text-destructive"
+                           >
+                             <Trash2 className="h-4 w-4" />
+                           </Button>
+                         </TableCell>
                       </TableRow>
                     );
                   })}
@@ -429,20 +481,31 @@ function AdminDashboard() {
             <CardContent>
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Aluno</TableHead>
-                    <TableHead>Turma</TableHead>
-                    <TableHead className="text-right">Notificações</TableHead>
-                  </TableRow>
+                   <TableRow>
+                     <TableHead>Aluno</TableHead>
+                     <TableHead>Turma</TableHead>
+                     <TableHead className="text-right">Notificações</TableHead>
+                     <TableHead>Ações</TableHead>
+                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {alunosNotificados.map((a) => (
-                    <TableRow key={a.id}>
-                      <TableCell>{a.name}</TableCell>
-                      <TableCell>{turmas.find((t) => t.id === a.turmaId)?.nome}</TableCell>
-                      <TableCell className={"text-right " + (a.notifications >= 3 ? "text-destructive font-semibold" : "")}>{a.notifications}</TableCell>
-                    </TableRow>
-                  ))}
+                   {alunosNotificados.map((a) => (
+                     <TableRow key={a.id}>
+                       <TableCell>{a.name}</TableCell>
+                       <TableCell>{turmas.find((t) => t.id === a.turmaId)?.nome}</TableCell>
+                       <TableCell className={"text-right " + (a.notifications >= 3 ? "text-destructive font-semibold" : "")}>{a.notifications}</TableCell>
+                       <TableCell>
+                         <Button 
+                           size="sm" 
+                           variant="outline" 
+                           onClick={() => gerarRelatorioAluno(a.id)}
+                         >
+                           <Download className="h-4 w-4 mr-1" />
+                           PDF
+                         </Button>
+                       </TableCell>
+                     </TableRow>
+                   ))}
                 </TableBody>
               </Table>
               <p className="mt-2 text-xs text-muted-foreground">Alunos com 3 notificações estão em suspensão automática.</p>

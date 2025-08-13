@@ -14,9 +14,6 @@ const Index = () => {
       </Helmet>
 
       <div className="container mx-auto py-12">
-        <div className="relative">
-          <div className="hero-blob -top-24 left-1/2 -translate-x-1/2" />
-        </div>
 
         <section className="text-center max-w-3xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Organize a escola com um calendário inteligente</h1>
