@@ -51,7 +51,7 @@ export default function Admin() {
       {!authed ? (
         <main className="container mx-auto max-w-xl py-10">
           <Helmet>
-            <title>Admin | Teacher Sync</title>
+            <title>Admin | Agenda Do Professor</title>
             <meta name="description" content="Área administrativa para cadastros, eventos e relatórios." />
             <link rel="canonical" href={window.location.href} />
           </Helmet>
@@ -261,7 +261,7 @@ Motivo: ${occ.motivo}
   return (
     <main className="container mx-auto py-6">
       <Helmet>
-        <title>Admin | Teacher Sync</title>
+        <title>Admin | Agenda Do Professor</title>
         <meta name="description" content="Administração: eventos, importação Excel, turmas e relatórios." />
         <link rel="canonical" href={window.location.href} />
       </Helmet>

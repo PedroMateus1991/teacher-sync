@@ -8,7 +8,7 @@ const Index = () => {
   return (
     <main className="relative min-h-[calc(100vh-56px)] flex items-center bg-background">
       <Helmet>
-        <title>Teacher Sync: Agenda e Ocorrências</title>
+        <title>Agenda Do Professor</title>
         <meta name="description" content="Sistema escolar com calendário, agendamentos e controle de ocorrências por turma e aluno." />
         <link rel="canonical" href={window.location.href} />
       </Helmet>

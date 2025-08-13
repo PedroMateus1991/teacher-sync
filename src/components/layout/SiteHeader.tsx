@@ -17,7 +17,7 @@ export function SiteHeader() {
           <div className="size-8 rounded-md bg-[hsl(var(--brand))] text-[hsl(var(--brand-contrast))] grid place-items-center shadow-[var(--shadow-elevated)]">
             <CalendarCheck className="h-4 w-4" />
           </div>
-          <span className="font-semibold">Teacher Sync</span>
+          <span className="font-semibold">Agenda Do Professor</span>
         </NavLink>
 
         <nav className="hidden md:flex items-center gap-1">
