@@ -259,7 +259,7 @@ Motivo: ${occ.motivo}
   );
 
   return (
-    <main className="container mx-auto px-4 md:px-6 py-4 md:py-6">
+    <main className="container mx-auto py-6">
       <Helmet>
         <title>Admin | Teacher Sync</title>
         <meta name="description" content="Administração: eventos, importação Excel, turmas e relatórios." />
@@ -267,13 +267,13 @@ Motivo: ${occ.motivo}
       </Helmet>
 
 
-      <Tabs defaultValue="eventos" className="space-y-4 md:space-y-6">
-        <TabsList className="bg-muted p-1 rounded-md grid grid-cols-2 md:grid-cols-5 w-full">
-          <TabsTrigger value="eventos" className="text-xs md:text-sm">Eventos</TabsTrigger>
-          <TabsTrigger value="upload" className="text-xs md:text-sm">Upload</TabsTrigger>
-          <TabsTrigger value="cadastros" className="text-xs md:text-sm">Cadastros</TabsTrigger>
-          <TabsTrigger value="ocorrencias" className="text-xs md:text-sm">Ocorrências</TabsTrigger>
-          <TabsTrigger value="relatorios" className="text-xs md:text-sm">Relatórios</TabsTrigger>
+      <Tabs defaultValue="eventos" className="space-y-6">
+        <TabsList className="bg-muted p-1 rounded-md">
+          <TabsTrigger value="eventos">Agendamentos</TabsTrigger>
+          <TabsTrigger value="upload">Upload Alunos (Excel)</TabsTrigger>
+          <TabsTrigger value="cadastros">Turmas & Alunos</TabsTrigger>
+          <TabsTrigger value="ocorrencias">Ocorrências</TabsTrigger>
+          <TabsTrigger value="relatorios">Relatórios</TabsTrigger>
         </TabsList>
 
         <TabsContent value="eventos" className="space-y-4">
@@ -386,19 +386,19 @@ Motivo: ${occ.motivo}
                       )}
                     </div>
                   </div>
-                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                     {alunos.map((a) => (
-                       <div key={a.id} className="rounded bg-primary/20 border border-primary/30 p-2 text-sm flex items-center justify-between">
-                         <span className="truncate text-primary-foreground">{a.name}</span>
-                         <div className="flex items-center gap-2">
-                           <span className={a.notifications >= 3 ? "text-destructive" : "text-muted-foreground"}>
-                             {a.notifications} notif.
-                           </span>
-                           <Button size="sm" variant="ghost" onClick={() => apagarAluno(a.id)} className="text-xs">Apagar</Button>
-                         </div>
-                       </div>
-                     ))}
-                   </div>
+                  <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-2">
+                    {alunos.map((a) => (
+                      <div key={a.id} className="rounded bg-secondary p-2 text-sm flex items-center justify-between">
+                        <span className="truncate">{a.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span className={a.notifications >= 3 ? "text-destructive" : "text-muted-foreground"}>
+                            {a.notifications} notif.
+                          </span>
+                          <Button size="sm" variant="ghost" onClick={() => apagarAluno(a.id)}>Apagar</Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </CardContent>

@@ -13,18 +13,18 @@ const Index = () => {
         <link rel="canonical" href={window.location.href} />
       </Helmet>
 
-      <div className="container mx-auto px-4 md:px-6 py-8 md:py-12">
+      <div className="container mx-auto py-12">
 
         <section className="text-center max-w-3xl mx-auto">
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight">Organize a escola com um calendário inteligente</h1>
-          <p className="mt-3 text-base md:text-lg text-muted-foreground">Agendamentos visíveis para todos os professores e controle de ocorrências com alertas automáticos.</p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <NavLink to="/professor"><Button variant="hero" size="lg" className="w-full sm:w-auto">Entrar como Professor</Button></NavLink>
-            <NavLink to="/admin"><Button variant="outline" size="lg" className="w-full sm:w-auto">Área do Admin</Button></NavLink>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Organize a escola com um calendário inteligente</h1>
+          <p className="mt-3 text-lg text-muted-foreground">Agendamentos visíveis para todos os professores e controle de ocorrências com alertas automáticos.</p>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <NavLink to="/professor"><Button variant="hero" size="lg">Entrar como Professor</Button></NavLink>
+            <NavLink to="/admin"><Button variant="outline" size="lg">Área do Admin</Button></NavLink>
           </div>
         </section>
 
-        <section className="mt-8 md:mt-12 grid gap-4 md:grid-cols-2">
+        <section className="mt-12 grid gap-4 md:grid-cols-2">
           <Card className="shadow-[var(--shadow-elevated)]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> Área do Professor</CardTitle>

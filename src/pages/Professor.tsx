@@ -1,205 +1,218 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScheduleCalendar } from "@/components/calendar/ScheduleCalendar";
+import { Aluno, Evento, Ocorrencia, Turma, alunosMock, eventosMock, ocorrenciasMock, turmasMock } from "@/data/mock";
 import { toast } from "sonner";
-import { ScheduleCalendar, CalendarEvent } from "@/components/calendar/ScheduleCalendar";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { turmasMock, alunosMock, eventosMock, Evento, Aluno, Turma } from "@/data/mock";
 
-const Professor = () => {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
-  const [activeTab, setActiveTab] = useState("calendario");
-
-  // Form states
-  const [selectedTurma, setSelectedTurma] = useState<string>("");
-  const [selectedAluno, setSelectedAluno] = useState<string>("");
-  const [motivo, setMotivo] = useState("");
-
-  // Mock data organized
-  const alunosByTurma = useMemo(() => {
-    return turmasMock.reduce((acc, turma) => {
-      acc[turma.id] = alunosMock.filter(aluno => aluno.turmaId === turma.id);
-      return acc;
-    }, {} as Record<string, Aluno[]>);
-  }, []);
-
-  const eventsByDateFormatted = useMemo(() => {
-    return eventosMock.reduce((acc, evento) => {
-      const dateKey = evento.date;
-      if (!acc[dateKey]) {
-        acc[dateKey] = [];
-      }
-      acc[dateKey].push({
-        id: evento.id,
-        date: evento.date,
-        title: evento.title,
-        description: evento.description,
-      } as CalendarEvent);
-      return acc;
-    }, {} as Record<string, CalendarEvent[]>);
-  }, []);
-
-  const handleRegistrarOcorrencia = () => {
-    if (!selectedTurma || !selectedAluno || !motivo.trim()) {
-      toast.error("Preencha todos os campos obrigatórios");
-      return;
-    }
-    
-    toast.success("Ocorrência registrada com sucesso!");
-    setSelectedTurma("");
-    setSelectedAluno("");
-    setMotivo("");
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-surface via-surface-2 to-background">
-      <SiteHeader />
-      <main className="container mx-auto px-4 md:px-6 py-4 md:py-8">
-        <Helmet>
-          <title>Professor | Teacher Sync</title>
-          <meta name="description" content="Área do professor: calendário de eventos e registro de ocorrências por aluno e turma." />
-          <link rel="canonical" href={window.location.href} />
-        </Helmet>
-
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-muted p-1 rounded-md grid grid-cols-2 w-full">
-            <TabsTrigger value="calendario" className="text-sm md:text-base">Calendário de Eventos</TabsTrigger>
-            <TabsTrigger value="ocorrencias" className="text-sm md:text-base">Registrar Ocorrência</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="calendario" className="mt-6">
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-8">
-              <div className="space-y-4 md:space-y-6">
-                <Card className="p-4 md:p-6 h-96 md:h-[500px]">
-                  <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand">Calendário de Eventos</h2>
-                  <div className="h-full">
-                    <ScheduleCalendar
-                      selected={selectedDate}
-                      onSelect={setSelectedDate}
-                      eventsByDate={eventsByDateFormatted}
-                    />
-                  </div>
-                </Card>
-              </div>
-
-              <div className="space-y-4 md:space-y-6">
-                <Card className="p-4 md:p-6">
-                  <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand">Turmas e Alunos</h2>
-                  <div className="space-y-4">
-                    {turmasMock.map((turma) => (
-                      <div key={turma.id} className="border rounded-lg p-3 md:p-4">
-                        <h3 className="font-semibold mb-2 text-sm md:text-base">{turma.nome}</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {alunosByTurma[turma.id]?.map((aluno) => (
-                            <div
-                              key={aluno.id}
-                              className="p-2 bg-primary/20 border border-primary/30 rounded flex justify-between items-center text-xs md:text-sm"
-                            >
-                              <span className="text-primary-foreground">{aluno.name}</span>
-                              {aluno.notifications > 0 && (
-                                <Badge variant="destructive" className="text-xs">
-                                  {aluno.notifications}
-                                </Badge>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-
-                <Card className="p-4 md:p-6">
-                  <h2 className="text-xl md:text-2xl font-bold mb-4 text-brand">Eventos de Hoje</h2>
-                  <div className="space-y-2">
-                    {selectedDate && eventsByDateFormatted[selectedDate.toISOString().slice(0, 10)]?.map((evento) => (
-                      <div key={evento.id} className="p-3 border rounded-lg">
-                        <h3 className="font-medium text-sm md:text-base">{evento.title}</h3>
-                        {evento.description && (
-                          <p className="text-xs md:text-sm text-muted-foreground mt-1">{evento.description}</p>
-                        )}
-                      </div>
-                    )) || (
-                      <p className="text-muted-foreground text-sm">Nenhum evento programado para hoje.</p>
-                    )}
-                  </div>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="ocorrencias" className="mt-6">
-            <Card className="p-4 md:p-6 max-w-2xl mx-auto">
-              <h2 className="text-xl md:text-2xl font-bold mb-6 text-brand">Registrar Ocorrência</h2>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium">Turma</label>
-                  <Select value={selectedTurma} onValueChange={setSelectedTurma}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Selecione uma turma" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {turmasMock.map((turma) => (
-                        <SelectItem key={turma.id} value={turma.id}>
-                          {turma.nome}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium">Aluno</label>
-                  <Select 
-                    value={selectedAluno} 
-                    onValueChange={setSelectedAluno}
-                    disabled={!selectedTurma}
-                  >
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Selecione um aluno" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {selectedTurma && alunosByTurma[selectedTurma]?.map((aluno) => (
-                        <SelectItem key={aluno.id} value={aluno.id}>
-                          {aluno.name} - {aluno.rollno}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium">Motivo da Ocorrência</label>
-                  <Textarea
-                    className="mt-1"
-                    placeholder="Descreva detalhadamente o motivo da ocorrência..."
-                    value={motivo}
-                    onChange={(e) => setMotivo(e.target.value)}
-                    rows={4}
-                  />
-                </div>
-
-                <Button 
-                  onClick={handleRegistrarOcorrencia}
-                  className="w-full"
-                  size="lg"
-                >
-                  Registrar Ocorrência
-                </Button>
-              </div>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </main>
-    </div>
-  );
+const key = {
+  turmas: "turmas",
+  alunos: "alunos",
+  eventos: "eventos",
+  ocorrencias: "ocorrencias",
+  profName: "profName",
 };
 
-export default Professor;
+export default function Professor() {
+  const [turmas, setTurmas] = useState<Turma[]>([]);
+  const [alunos, setAlunos] = useState<Aluno[]>([]);
+  const [eventos, setEventos] = useState<Evento[]>([]);
+  const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
+
+  const [profName, setProfName] = useState<string>(localStorage.getItem(key.profName) || "Prof. Anônimo");
+
+  useEffect(() => {
+    setTurmas(JSON.parse(localStorage.getItem(key.turmas) || "null") || turmasMock);
+    setAlunos(JSON.parse(localStorage.getItem(key.alunos) || "null") || alunosMock);
+    setEventos(JSON.parse(localStorage.getItem(key.eventos) || "null") || eventosMock);
+    setOcorrencias(JSON.parse(localStorage.getItem(key.ocorrencias) || "null") || ocorrenciasMock);
+  }, []);
+
+  useEffect(() => localStorage.setItem(key.profName, profName), [profName]);
+  useEffect(() => localStorage.setItem(key.ocorrencias, JSON.stringify(ocorrencias)), [ocorrencias]);
+  useEffect(() => localStorage.setItem(key.alunos, JSON.stringify(alunos)), [alunos]);
+
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const eventosByDate = useMemo(() =>
+    eventos.reduce<Record<string, Evento[]>>((acc, e) => {
+      (acc[e.date] ||= []).push(e);
+      return acc;
+    }, {}), [eventos]
+  );
+
+  const [filtroTurma, setFiltroTurma] = useState<string>("");
+  const [filtroAluno, setFiltroAluno] = useState<string>("");
+  const alunosFiltrados = useMemo(() => alunos.filter((a) => !filtroTurma || a.turmaId === filtroTurma), [alunos, filtroTurma]);
+
+  const [motivo, setMotivo] = useState("");
+
+  const registrarOcorrencia = () => {
+    if (!filtroTurma || !filtroAluno || !motivo) {
+      toast.error("Selecione turma, aluno e escreva o motivo");
+      return;
+    }
+    const nova: Ocorrencia = {
+      id: crypto.randomUUID(),
+      alunoId: filtroAluno,
+      turmaId: filtroTurma,
+      professor: profName,
+      date: new Date().toISOString(),
+      motivo,
+    };
+    setOcorrencias((prev) => [nova, ...prev]);
+    setAlunos((prev) => prev.map((a) => a.id === filtroAluno ? { ...a, notifications: a.notifications + 1 } : a));
+    setMotivo("");
+
+    const aluno = alunos.find((a) => a.id === filtroAluno);
+    const novoTotal = (aluno?.notifications || 0) + 1;
+    if (novoTotal >= 3) {
+      toast.warning("Aluno atingiu 3 notificações: suspensão automática");
+    } else {
+      toast.success("Ocorrência registrada");
+    }
+  };
+
+  const ocorrenciasFiltradas = useMemo(() =>
+    ocorrencias.filter((o) => (!filtroTurma || o.turmaId === filtroTurma) && (!filtroAluno || o.alunoId === filtroAluno)),
+    [ocorrencias, filtroTurma, filtroAluno]
+  );
+
+  return (
+    <main className="container mx-auto py-6 space-y-6">
+      <Helmet>
+        <title>Professor | Teacher Sync</title>
+        <meta name="description" content="Calendário e registro de ocorrências pelos professores." />
+        <link rel="canonical" href={window.location.href} />
+      </Helmet>
+
+      <div className="relative">
+        <div className="hero-blob -top-28 -left-10" />
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Calendário de Eventos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ScheduleCalendar selected={selectedDate} onSelect={setSelectedDate} eventsByDate={eventosByDate} />
+            <div className="mt-4 space-y-2">
+              <div className="text-sm text-muted-foreground">{selectedDate ? selectedDate.toLocaleDateString() : "Selecione um dia"}</div>
+              <div className="space-y-2">
+                {(selectedDate && eventosByDate[selectedDate.toISOString().slice(0, 10)]) ? (
+                  eventosByDate[selectedDate.toISOString().slice(0, 10)].map((e) => (
+                    <div key={e.id} className="rounded-md border p-2">
+                      <div className="font-medium">{e.title}</div>
+                      <div className="text-sm text-muted-foreground">{e.description}</div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-sm text-muted-foreground">Sem eventos para este dia.</div>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Registrar Ocorrência</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <Select value={filtroTurma} onValueChange={(v) => { setFiltroTurma(v); setFiltroAluno(""); }}>
+                <SelectTrigger><SelectValue placeholder="Turma" /></SelectTrigger>
+                <SelectContent>
+                  {turmas.map((t) => <SelectItem key={t.id} value={t.id}>{t.nome}</SelectItem>)}
+                </SelectContent>
+              </Select>
+
+              <Select value={filtroAluno} onValueChange={setFiltroAluno} disabled={!filtroTurma}>
+                <SelectTrigger><SelectValue placeholder="Aluno" /></SelectTrigger>
+                <SelectContent>
+                  {alunosFiltrados.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>{a.name} ({a.notifications})</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <Input placeholder="Nome do professor" value={profName} onChange={(e) => setProfName(e.target.value)} />
+              <Input value={new Date().toLocaleString()} disabled />
+            </div>
+
+            <Textarea placeholder="Descreva o motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+
+            <Button variant="hero" onClick={registrarOcorrencia}>Salvar Ocorrência</Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Ocorrências Registradas</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
+            <Select value={(filtroTurma || "all")} onValueChange={(v) => { setFiltroTurma(v === "all" ? "" : v); setFiltroAluno(""); }}>
+              <SelectTrigger><SelectValue placeholder="Filtrar por turma" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                {turmas.map((t) => <SelectItem key={t.id} value={t.id}>{t.nome}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={filtroAluno} onValueChange={setFiltroAluno} disabled={!filtroTurma}>
+              <SelectTrigger><SelectValue placeholder="Filtrar por aluno" /></SelectTrigger>
+              <SelectContent>
+                {alunosFiltrados.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Input placeholder="Pesquisar por nome" onChange={(e) => {
+              const term = e.target.value.toLowerCase();
+              const found = alunos.find((a) => a.name.toLowerCase().includes(term));
+              setFiltroTurma(found?.turmaId || "");
+              setFiltroAluno(found?.id || "");
+            }} />
+          </div>
+
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Data</TableHead>
+                <TableHead>Aluno</TableHead>
+                <TableHead>Turma</TableHead>
+                <TableHead>Professor</TableHead>
+                <TableHead>Motivo</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {ocorrenciasFiltradas.map((o) => {
+                const aluno = alunos.find((a) => a.id === o.alunoId);
+                const turma = turmas.find((t) => t.id === o.turmaId);
+                return (
+                  <TableRow key={o.id}>
+                    <TableCell>{new Date(o.date).toLocaleString()}</TableCell>
+                    <TableCell>{aluno?.name} <span className={(aluno?.notifications || 0) >= 3 ? "text-destructive" : "text-muted-foreground"}>({aluno?.notifications || 0})</span></TableCell>
+                    <TableCell>{turma?.nome}</TableCell>
+                    <TableCell>{o.professor}</TableCell>
+                    <TableCell className="max-w-[360px] truncate">{o.motivo}</TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <p className="mt-6 text-xs text-muted-foreground">Quando integrado ao Supabase, todos os dados serão salvos e compartilhados entre usuários.</p>
+    </main>
+  );
+}
